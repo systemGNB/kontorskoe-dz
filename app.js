@@ -616,7 +616,7 @@ $("nextW").addEventListener("click", () => { schedDate = addD(schedDate, 7); ren
 
 /* ---------- Отрисовка ---------- */
 function render() {
-  renderCal(); renderSched(); renderBooks(); renderMatsBox(); renderCounts(); renderDaily(); renderPinned();
+  renderCal(); renderSched(); renderBooks(); renderMatsBox(); renderCounts(); renderDaily(); renderPinned(); renderBanner();
   const list = $("list"); list.innerHTML = "";
   if (sel) {
     $("filter").hidden = false; $("filterT").textContent = "Срок: " + human(sel);
@@ -849,6 +849,23 @@ function renderPinned() {
   box.appendChild(row);
   const last = items.map((r) => r.until).filter(Boolean).sort().pop();
   if (last) box.appendChild(el("p", "pin-until", "Висит здесь до " + human(last).replace(/^[^,]+, /, "")));
+}
+/** Яркие объявления на самом верху (resources/banner.json): title, url, note = «до какой даты|подпись». */
+function renderBanner() {
+  const box = $("bannerBox"); if (!box) return; box.innerHTML = "";
+  const items = res.filter((r) => r.block === "banner").map((r) => { const [until, cap] = (r.note || "").split("|"); return { ...r, until, cap }; })
+    .filter((r) => !r.until || r.until >= today);
+  box.hidden = !items.length;
+  items.forEach((r) => {
+    const a = el(r.url ? "a" : "div", "ban-card");
+    if (r.url) { a.href = r.url; a.target = "_blank"; a.rel = "noopener"; }
+    const txt = el("span", "ban-txt");
+    txt.append(el("span", "ban-t", r.title));
+    if (r.cap || r.until) txt.append(el("span", "ban-s", [r.cap, r.until ? "до " + human(r.until).replace(/^[^,]+, /, "") : ""].filter(Boolean).join(" · ")));
+    a.append(el("span", "ban-ico", "🎁"), txt);
+    if (r.url) a.append(el("span", "ban-go", "→"));
+    box.appendChild(a);
+  });
 }
 function renderDaily() {
   const box = $("dailyBox"); if (!box) return;
@@ -1177,7 +1194,7 @@ sb.auth.onAuthStateChange((event, session) => {
 });
 
 /* ---------- PWA ---------- */
-const APP_VERSION = "100";
+const APP_VERSION = "101";
 $("status").dataset.v = APP_VERSION;
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {

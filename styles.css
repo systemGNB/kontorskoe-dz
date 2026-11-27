@@ -478,3 +478,16 @@ body.noscroll{overflow:hidden}
   background:linear-gradient(90deg,#FF2E7E,#FF6A3D)}
 .task.hot.done{box-shadow:0 0 0 2px var(--line) inset;background:none}
 .task.hot.done .hot-tag{background:var(--muted)}
+
+/* Яркое объявление на самом верху (виш-лист и т.п.) */
+.banner{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.ban-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,#7B2FF7 0%,#F107A3 55%,#FF6A3D 100%);box-shadow:0 10px 28px rgba(200,20,160,.35)}
+.ban-card:active{transform:scale(.98)}
+.ban-ico{font-size:38px;line-height:1;animation:ban-wiggle 2.4s ease-in-out infinite}
+.ban-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.ban-t{font-family:Unbounded,system-ui,sans-serif;font-size:19px;font-weight:600;line-height:1.2}
+.ban-s{font-size:13px;opacity:.92}
+.ban-go{font-size:22px;font-weight:700}
+@keyframes ban-wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.ban-ico{animation:none}}
