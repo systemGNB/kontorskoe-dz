@@ -347,7 +347,10 @@ function taskMaterials(x) {
     const before = own.filter((m) => m.chat_id === chatId && m.message_id < msgId && m.message_id > prevTask && at && at - Date.parse(m.posted_at) <= 3600 * 1000);
     const same = own.filter((m) => m.chat_id === chatId && (m.message_id === msgId || m.message_id === replyTo));
     const after = own.filter((m) => m.chat_id === chatId && m.message_id > msgId && at && Date.parse(m.posted_at) - at <= 30 * 60 * 1000);
-    const near = [...new Set([...same, ...before, ...after])];
+    // Сообщения, дописанные в карточку (испанский: «+#N»), — их файлы тоже к ней.
+    const extra = new Set([...x.telegram.matchAll(/\+#(\d+)/g)].map((q) => Number(q[1])));
+    const added = own.filter((m) => m.chat_id === chatId && extra.has(m.message_id));
+    const near = [...new Set([...same, ...before, ...after, ...added])];
     if (near.length) return near.sort((a, c) => a.message_id - c.message_id).slice(0, 10);
   }
   const strong = [...x.telegram.matchAll(/(?:дорожк\S*|трек\S*|track|pista|аудио|audio|№)\s*(\d{1,3})/gi)].map((m) => m[1]);
@@ -516,7 +519,7 @@ function taskRow(x, onToggle) {
     b.appendChild(det);
   }
   if (x.telegram) {
-    b.appendChild(el("span", "tg", "Из Telegram: " + x.telegram));
+    b.appendChild(el("span", "tg", "Из Telegram: " + x.telegram.replace(/\s*·\s*s:\w+/g, "").replace(/\s*\+#\d+/g, "")));
     const tm = taskMaterials(x);
     if (tm.length) b.appendChild(matsDetails(tm, /^tg-/.test(x.id) ? "Материалы к заданию" : "Материалы из Telegram", false));
   }
@@ -1194,7 +1197,7 @@ sb.auth.onAuthStateChange((event, session) => {
 });
 
 /* ---------- PWA ---------- */
-const APP_VERSION = "101";
+const APP_VERSION = "102";
 $("status").dataset.v = APP_VERSION;
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
